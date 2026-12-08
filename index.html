@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101a22" />
+    <link rel="icon" href="data:," />
+    <title>Chessboard — Play together</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Chess home">
+        <span class="brand-mark" aria-hidden="true">♞</span>
+        <span>Chess<span class="brand-light">board</span></span>
+      </a>
+      <span class="header-note">Play locally or together online</span>
+    </header>
+
+    <main class="app-layout">
+      <aside class="setup-card">
+        <p class="eyebrow">NEW GAME</p>
+        <h1>Set up a game</h1>
+        <form id="setup-form">
+          <label for="game-mode">Play mode</label>
+          <select id="game-mode">
+            <option value="local">Two players, one device</option>
+            <option value="online">Online multiplayer</option>
+          </select>
+
+          <div id="online-options" class="hidden">
+            <label for="player-color">Your color</label>
+            <select id="player-color">
+              <option value="white">White</option>
+              <option value="black">Black</option>
+              <option value="random">Random</option>
+            </select>
+          </div>
+
+          <label for="preset">Time control</label>
+          <select id="preset">
+            <option value="3+0">3+0 · Blitz</option>
+            <option value="10+0">10+0 · Rapid</option>
+            <option value="15+5">15+5 · Rapid</option>
+            <option value="10+1">10+1 · Rapid</option>
+            <option value="10sec">10 seconds</option>
+            <option value="1+0">1+0 · Bullet</option>
+            <option value="1+1">1+1 · Bullet</option>
+            <option value="3+2">3+2 · Blitz</option>
+            <option value="custom">Custom</option>
+          </select>
+
+          <fieldset id="custom-time" class="custom-time hidden">
+            <legend>Custom clock</legend>
+            <div class="field-grid">
+              <label>
+                Starting minutes
+                <input id="start-minutes" type="number" min="0" max="180" value="5" />
+              </label>
+              <label>
+                Starting seconds
+                <input id="start-seconds" type="number" min="0" max="59" value="0" />
+              </label>
+              <label>
+                Increment (seconds)
+                <input id="increment" type="number" min="0" max="600" value="0" />
+              </label>
+              <label>
+                Delay (seconds)
+                <input id="delay" type="number" min="0" max="600" value="0" />
+              </label>
+            </div>
+          </fieldset>
+
+          <button id="start-button" class="button button-primary" type="submit">Start local game</button>
+        </form>
+
+        <button id="match-button" class="button button-secondary hidden" type="button">Find an opponent</button>
+        <form id="join-form" class="join-form hidden">
+          <label for="room-code">Join with a room code</label>
+          <div class="join-row">
+            <input id="room-code" type="text" maxlength="6" placeholder="ABC123" autocomplete="off" />
+            <button class="button button-secondary" type="submit">Join</button>
+          </div>
+        </form>
+
+        <div id="room-share" class="room-share hidden">
+          <span>Share this code with your opponent</span>
+          <strong id="room-code-display"></strong>
+        </div>
+        <p id="status-message" class="status-message" role="status" aria-live="polite">Ready for a game.</p>
+        <p class="setup-footnote">Online games need both players connected. Your time control must match your matchmaking opponent's.</p>
+      </aside>
+
+      <section class="play-card" aria-label="Chess game">
+        <div class="player-row" id="black-player">
+          <span class="player-dot black-dot" aria-hidden="true"></span>
+          <span class="player-name">Black</span>
+          <span id="black-clock" class="clock">10:00</span>
+        </div>
+        <div id="board" class="board" role="grid" aria-label="Chess board"></div>
+        <div class="player-row" id="white-player">
+          <span class="player-dot white-dot" aria-hidden="true"></span>
+          <span class="player-name">White</span>
+          <span id="white-clock" class="clock">10:00</span>
+        </div>
+        <div class="game-footer">
+          <p id="game-message">Choose a mode and start a game.</p>
+          <ol id="move-list" class="move-list" aria-label="Move history"></ol>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
