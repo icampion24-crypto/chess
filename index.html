@@ -289,12 +289,13 @@
           const home = white ? 7 : 0;
           const rights = white ? [["K", 7], ["Q", 0]] : [["k", 7], ["q", 0]];
           for (const [right, rookCol] of rights) {
+            if (row !== home || col !== 4) continue;
             const step = rookCol > col ? 1 : -1;
             const clear = [];
             for (let c = col + step; c !== rookCol; c += step) clear.push(c);
             const through = col + step;
             const destination = col + step * 2;
-            if (row !== home || col !== 4 || !position.castling[right] ||
+            if (!position.castling[right] ||
                 position.board[home][rookCol] !== (white ? "R" : "r") ||
                 clear.some(c => position.board[home][c]) ||
                 isAttacked(position.board, home, col, !white) ||
