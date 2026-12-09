@@ -19,6 +19,15 @@ const GLYPHS = {
 };
 
 const boardElement = document.querySelector('#board');
+const learnView = document.querySelector('#learn-view');
+const lessonView = document.querySelector('#lesson-view');
+const playView = document.querySelector('#play-view');
+const lessonContent = document.querySelector('#lesson-content');
+const lessonFeedback = document.querySelector('#lesson-feedback');
+const lessonContinue = document.querySelector('#lesson-continue');
+const lessonProgressFill = document.querySelector('#lesson-progress-fill');
+const questionCount = document.querySelector('#question-count');
+const lessonCount = document.querySelector('#lesson-count');
 const modeInput = document.querySelector('#game-mode');
 const colorInput = document.querySelector('#player-color');
 const presetInput = document.querySelector('#preset');
@@ -48,6 +57,32 @@ let selectedSquare = null;
 let searchPending = false;
 let onlineSnapshotAt = 0;
 let ignoreOnlineUpdates = false;
+let lessonQuestionIndex = 0;
+let lessonCompleted = false;
+
+const centerLesson = [
+  {
+    title: 'Start with the center',
+    prompt: 'The four central squares give pieces room to move. Which opening pawn move takes space right away?',
+    answers: ['e4', 'a3', 'h3'],
+    correct: 0,
+    explanation: 'e4 places a pawn in the center and opens lines for your queen and bishop.',
+  },
+  {
+    title: 'Know the central squares',
+    prompt: 'Which set names all four central squares on an empty chessboard?',
+    answers: ['a1, a8, h1, h8', 'c3, c6, f3, f6', 'd4, e4, d5, e5'],
+    correct: 2,
+    explanation: 'The center is d4, e4, d5 and e5. Pieces near these squares can reach more of the board.',
+  },
+  {
+    title: 'Why does the center matter?',
+    prompt: 'What is one useful advantage of controlling central squares?',
+    answers: ['Your pieces can influence more squares', 'Your king cannot be checked', 'You get an extra move'],
+    correct: 0,
+    explanation: 'Central control gives pieces more routes and makes it easier to move between both sides.',
+  },
+];
 
 function setStatus(message) {
   statusMessage.textContent = message;
@@ -81,6 +116,106 @@ function formatClock(milliseconds) {
     return `${hours}:${String(minutes % 60).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`;
   }
   return `${minutes}:${String(remainder).padStart(2, '0')}`;
+}
+
+function showView(view) {
+  const isLesson = view === 'lesson';
+  const isPlay = view === 'play';
+  learnView.classList.toggle('hidden', isLesson || isPlay);
+  lessonView.classList.toggle('hidden', !isLesson);
+  playView.classList.toggle('hidden', !isPlay);
+  for (const link of document.querySelectorAll('.nav-link')) {
+    const active = link.dataset.view === (isPlay ? 'play' : 'learn');
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  if (isPlay) render();
+}
+
+function renderLesson() {
+  lessonContent.replaceChildren();
+  lessonContinue.classList.add('hidden');
+
+  if (lessonCompleted) {
+    questionCount.textContent = 'LESSON COMPLETE';
+    lessonProgressFill.style.width = '100%';
+    const completion = document.createElement('div');
+    completion.className = 'lesson-complete';
+    completion.innerHTML = '<div class="complete-stamp" aria-hidden="true">✓</div><h2>Good thinking.</h2><p>You practiced how the center gives your pieces more room. Ready to try it in a real game?</p>';
+    const playButton = document.createElement('button');
+    playButton.type = 'button';
+    playButton.className = 'button button-primary';
+    playButton.textContent = 'Play chess';
+    playButton.addEventListener('click', () => showView('play'));
+    const reviewButton = document.createElement('button');
+    reviewButton.type = 'button';
+    reviewButton.className = 'back-link';
+    reviewButton.textContent = 'Review the lesson';
+    reviewButton.addEventListener('click', () => {
+      lessonCompleted = false;
+      lessonQuestionIndex = 0;
+      renderLesson();
+    });
+    completion.append(playButton, document.createElement('br'), reviewButton);
+    lessonContent.append(completion);
+    lessonFeedback.textContent = '';
+    return;
+  }
+
+  const question = centerLesson[lessonQuestionIndex];
+  questionCount.textContent = `MOVE ${lessonQuestionIndex + 1} OF ${centerLesson.length}`;
+  lessonProgressFill.style.width = `${(lessonQuestionIndex / centerLesson.length) * 100}%`;
+  const kicker = document.createElement('p');
+  kicker.className = 'lesson-kicker';
+  kicker.textContent = 'THE CENTER';
+  const title = document.createElement('h2');
+  title.id = 'lesson-title';
+  title.className = 'lesson-title';
+  title.textContent = question.title;
+  const prompt = document.createElement('p');
+  prompt.className = 'lesson-prompt';
+  prompt.textContent = question.prompt;
+  const answers = document.createElement('div');
+  answers.className = 'answer-list';
+  question.answers.forEach((answer, index) => {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.className = 'answer-option';
+    const key = document.createElement('span');
+    key.className = 'answer-key';
+    key.textContent = String.fromCharCode(65 + index);
+    option.append(key, document.createTextNode(answer));
+    option.addEventListener('click', () => {
+      if (index === question.correct) {
+        answers.querySelectorAll('button').forEach((button) => {
+          button.disabled = true;
+          button.classList.remove('incorrect');
+        });
+        option.classList.add('correct');
+        lessonFeedback.textContent = question.explanation;
+        lessonFeedback.className = 'lesson-feedback good';
+        lessonContinue.textContent = lessonQuestionIndex === centerLesson.length - 1 ? 'Finish lesson' : 'Continue';
+        lessonContinue.classList.remove('hidden');
+      } else {
+        option.disabled = true;
+        option.classList.add('incorrect');
+        lessonFeedback.textContent = 'Not quite. Have another look at the squares and try a different answer.';
+        lessonFeedback.className = 'lesson-feedback try-again';
+      }
+    });
+    answers.append(option);
+  });
+  lessonContent.append(kicker, title, prompt, answers);
+  lessonFeedback.textContent = '';
+  lessonFeedback.className = 'lesson-feedback';
+}
+
+function startLesson() {
+  lessonQuestionIndex = 0;
+  lessonCompleted = false;
+  renderLesson();
+  showView('lesson');
 }
 
 function updateModeControls() {
@@ -400,6 +535,27 @@ function joinRoom() {
     });
   });
 }
+
+document.querySelectorAll('.nav-link').forEach((link) => {
+  link.addEventListener('click', () => showView(link.dataset.view));
+});
+document.querySelector('#begin-lesson').addEventListener('click', startLesson);
+document.querySelector('[data-lesson="0"]').addEventListener('click', startLesson);
+document.querySelector('#back-to-learn').addEventListener('click', () => showView('learn'));
+lessonContinue.addEventListener('click', () => {
+  if (lessonQuestionIndex === centerLesson.length - 1) {
+    lessonCompleted = true;
+    lessonCount.textContent = '1 / 3';
+    const firstStep = document.querySelector('[data-lesson="0"]');
+    firstStep.classList.add('complete');
+    firstStep.classList.remove('current');
+    firstStep.querySelector('.step-icon').textContent = '✓';
+    renderLesson();
+  } else {
+    lessonQuestionIndex += 1;
+    renderLesson();
+  }
+});
 
 socket.on('connect', () => setStatus('Connected. Ready to play online.'));
 socket.on('connect_error', () => {
