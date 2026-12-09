@@ -1,6 +1,12 @@
-# Chessboard
+# Boardcraft
 
-A browser chess game for two people sharing one device or playing online from separate devices. Online games use a small Node.js and Socket.IO server to validate moves and keep both clocks in sync.
+An original chess-learning site with short interactive lessons and a board for local or online games. Online play uses a Node.js and Socket.IO server to validate moves and synchronize clocks.
+
+## Preview
+
+This static screenshot shows the learning screen directly in GitHub; you do not need to deploy or run the app to view it.
+
+![Boardcraft chess-learning screen](./boardcraft-preview.png)
 
 ## Run locally
 
