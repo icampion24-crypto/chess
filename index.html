@@ -3,20 +3,96 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101a22" />
+    <meta name="theme-color" content="#f5f2e9" />
     <link rel="icon" href="data:," />
-    <title>Chessboard — Play together</title>
+    <meta name="description" content="Learn chess with short, hands-on lessons, then put your ideas to work on the board." />
+    <title>Boardcraft — Learn chess by doing</title>
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Chess home">
-        <span class="brand-mark" aria-hidden="true">♞</span>
-        <span>Chess<span class="brand-light">board</span></span>
+      <a class="brand" href="/" aria-label="Boardcraft home">
+        <span class="brand-mark" aria-hidden="true">B.</span>
+        <span>boardcraft<span class="brand-light"> / chess lab</span></span>
       </a>
-      <span class="header-note">Play locally or together online</span>
+      <nav class="site-nav" aria-label="Main navigation">
+        <button class="nav-link active" type="button" data-view="learn" aria-current="page">Learn</button>
+        <button class="nav-link" type="button" data-view="play">Play chess</button>
+      </nav>
+      <span class="header-note"><span class="online-indicator"></span> A small move every day</span>
     </header>
 
-    <main class="app-layout">
+    <main>
+      <section id="learn-view" class="learning-layout" aria-labelledby="welcome-title">
+        <div class="learning-main">
+          <div class="welcome-copy">
+            <p class="eyebrow">YOUR CHESS PRACTICE</p>
+            <h1 id="welcome-title">Think one move<br />further.</h1>
+            <p class="welcome-description">A clear, hands-on path to better chess. Learn an idea, try it on the board, and keep what works.</p>
+            <button id="begin-lesson" class="button button-primary" type="button">Start a quick lesson <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="hero-graphic" aria-hidden="true">
+            <div class="graphic-label">THE BOARD IS YOURS</div>
+            <div class="mini-board">
+              <span>♜</span><span></span><span>♝</span><span></span>
+              <span></span><span>♟</span><span></span><span></span>
+              <span></span><span></span><span>♙</span><span></span>
+              <span>♖</span><span></span><span></span><span>♘</span>
+            </div>
+            <span class="graphic-orbit orbit-one"></span>
+            <span class="graphic-orbit orbit-two"></span>
+          </div>
+          <div class="practice-strip">
+            <span class="practice-symbol">✳</span>
+            <span><strong>Short lessons. Real positions.</strong><br />No streak pressure. Just progress you can use.</span>
+          </div>
+        </div>
+        <aside class="learning-aside">
+          <div class="progress-card">
+            <div class="section-heading">
+              <div><p class="eyebrow">YOUR LEARNING PATH</p><h2>First principles</h2></div>
+              <span id="lesson-count" class="lesson-count">0 / 3</span>
+            </div>
+            <div class="path-list">
+              <button class="path-step current" type="button" data-lesson="0">
+                <span class="step-icon">01</span>
+                <span><strong>Find the center</strong><small>Space · 3 questions</small></span>
+                <span class="step-arrow" aria-hidden="true">→</span>
+              </button>
+              <div class="path-line"></div>
+              <div class="path-step upcoming">
+                <span class="step-icon">02</span>
+                <span><strong>Bring pieces out</strong><small>Development · next lesson</small></span>
+                <span class="step-lock" aria-label="Coming soon">· · ·</span>
+              </div>
+              <div class="path-line"></div>
+              <div class="path-step upcoming">
+                <span class="step-icon">03</span>
+                <span><strong>Keep your king safe</strong><small>Castling · next lesson</small></span>
+                <span class="step-lock" aria-label="Coming soon">· · ·</span>
+              </div>
+            </div>
+          </div>
+          <div class="quote-card">
+            <span class="quote-mark" aria-hidden="true">“</span>
+            <p>Every strong move starts with a good question.</p>
+            <span class="quote-caption">A useful habit for the board</span>
+          </div>
+        </aside>
+      </section>
+
+      <section id="lesson-view" class="lesson-layout hidden" aria-labelledby="lesson-title">
+        <button id="back-to-learn" class="back-link" type="button">← Learning path</button>
+        <div class="lesson-card">
+          <div class="lesson-meta"><span>FIRST PRINCIPLES</span><span id="question-count">MOVE 1 OF 3</span></div>
+          <div class="lesson-progress"><span id="lesson-progress-fill"></span></div>
+          <div id="lesson-content"></div>
+          <p id="lesson-feedback" class="lesson-feedback" aria-live="polite"></p>
+          <button id="lesson-continue" class="button button-primary lesson-continue hidden" type="button">Continue</button>
+        </div>
+        <p class="lesson-note">Take your time. This is practice, not a race.</p>
+      </section>
+
+      <section id="play-view" class="app-layout hidden" aria-label="Chess game">
       <aside class="setup-card">
         <p class="eyebrow">NEW GAME</p>
         <h1>Set up a game</h1>
@@ -91,7 +167,7 @@
         <p class="setup-footnote">Online games need both players connected. Your time control must match your matchmaking opponent's.</p>
       </aside>
 
-      <section class="play-card" aria-label="Chess game">
+      <section class="play-card" aria-label="Chessboard">
         <div class="player-row" id="black-player">
           <span class="player-dot black-dot" aria-hidden="true"></span>
           <span class="player-name">Black</span>
@@ -107,6 +183,7 @@
           <p id="game-message">Choose a mode and start a game.</p>
           <ol id="move-list" class="move-list" aria-label="Move history"></ol>
         </div>
+      </section>
       </section>
     </main>
     <script type="module" src="/src/main.js"></script>
