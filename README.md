@@ -17,7 +17,7 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL printed in the terminal (usually `http://localhost:5173`). The development server starts the multiplayer backend on port `3000` as well. Choose **Two players, one device** for local play, or choose **Online multiplayer** to create a room, join with a room code, or find a matchmaking opponent.
+Open the Vite URL printed in the terminal (usually `http://localhost:5173`). The development server starts the multiplayer backend on port `3000` as well. Choose **Play both sides** on the home screen to start a local game, or open **Play chess** to configure time controls or choose **Online multiplayer** to create a room, join with a room code, or find a matchmaking opponent.
 
 To run the production build locally:
 
@@ -34,9 +34,13 @@ Preset clocks: 3+0, 10+0, 15+5, 10+1, 10-second starting clock, 1+0, 1+1, and 3+
 
 Matchmaking pairs players who selected the same starting time, increment, and delay. For room-code games, the room creator's time control applies.
 
-## Deploy online
+## Play on GitHub Pages
 
-GitHub is where the source code lives; **GitHub Pages cannot run the multiplayer server**. Deploy this repository to a Node.js host that supports long-lived WebSocket connections (for example, a Node web service on Render or Railway):
+The local game runs entirely in your browser and can be published on GitHub Pages. To enable it, open the repository's **Settings → Pages**, set the build and deployment source to **GitHub Actions**, and push to `main` (or manually run the **Deploy to GitHub Pages** workflow). The site will be available at `https://OWNER.github.io/REPOSITORY/`. Choose **Play both sides** to start a local game. Online multiplayer is unavailable on Pages because it cannot run the Socket.IO server.
+
+## Deploy online multiplayer
+
+For online multiplayer, deploy this repository to a Node.js host that supports long-lived WebSocket connections (for example, a Node web service on Render or Railway):
 
 1. Connect the repository to the host.
 2. Set the build command to `npm install && npm run build`.
