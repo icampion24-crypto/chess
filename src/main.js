@@ -42,6 +42,9 @@ const gameMessage = document.querySelector('#game-message');
 const moveList = document.querySelector('#move-list');
 const roomCodeInput = document.querySelector('#room-code');
 const roomCodeDisplay = document.querySelector('#room-code-display');
+const githubPages = import.meta.env.BASE_URL !== '/';
+const onlineOption = modeInput.querySelector('option[value="online"]');
+onlineOption.disabled = githubPages;
 const clocks = {
   white: document.querySelector('#white-clock'),
   black: document.querySelector('#black-clock'),
@@ -51,7 +54,7 @@ const playerRows = {
   black: document.querySelector('#black-player'),
 };
 
-const socket = io({ autoConnect: true });
+const socket = io({ autoConnect: !githubPages });
 let activeGame = null;
 let selectedSquare = null;
 let searchPending = false;
@@ -225,6 +228,9 @@ function updateModeControls() {
   joinForm.classList.toggle('hidden', !online);
   startButton.textContent = online ? 'Create private room' : 'Start local game';
   roomShare.classList.add('hidden');
+  if (githubPages) {
+    setStatus('GitHub Pages supports local games on this device. Online multiplayer needs the game server.');
+  }
 }
 
 function setSearchPending(pending) {
@@ -538,6 +544,12 @@ function joinRoom() {
 
 document.querySelectorAll('.nav-link').forEach((link) => {
   link.addEventListener('click', () => showView(link.dataset.view));
+});
+document.querySelector('#play-local').addEventListener('click', () => {
+  modeInput.value = 'local';
+  updateModeControls();
+  showView('play');
+  setupForm.requestSubmit();
 });
 document.querySelector('#begin-lesson').addEventListener('click', startLesson);
 document.querySelector('[data-lesson="0"]').addEventListener('click', startLesson);
